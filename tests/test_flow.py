@@ -25,7 +25,8 @@ class FlowTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.database = Path(directory.name) / "test.sqlite3"
         self.app = create_app({"TESTING": True, "DATABASE": self.database, "ACCESS_CODE": "",
-                               "REQUIRE_PUBLIC_CODE": False, "SESSION_COOKIE_SECURE": False})
+                               "REQUIRE_PUBLIC_CODE": False, "SESSION_COOKIE_SECURE": False,
+                               "SEED_SAMPLE_TICKETS": False})
         self.client = self.app.test_client()
 
     def submit(self, *entries, **options):
@@ -42,6 +43,19 @@ class FlowTests(unittest.TestCase):
         with closing(sqlite3.connect(self.database)) as db:
             self.assertEqual(db.execute("SELECT count(*) FROM results").fetchone()[0], 1)
             self.assertNotIn("body", [row[1] for row in db.execute("PRAGMA table_info(results)")])
+
+    def test_new_workspace_gets_one_labeled_sample_per_priority(self):
+        self.app.config["SEED_SAMPLE_TICKETS"] = True
+        samples = self.client.get("/api/results").json
+        self.assertEqual(len(samples), 4)
+        self.assertEqual({row["engine"] for row in samples}, {"sample"})
+        self.assertEqual({row["priority"] for row in samples}, {"P1", "P2", "P3", "P4"})
+        self.assertEqual(self.client.get("/api/results").json, samples)
+        self.assertEqual(self.submit({"body": "I was charged twice."}).status_code, 201)
+        results = self.client.get("/api/results").json
+        self.assertEqual(len(results), 5)
+        self.assertEqual(results[0]["engine"], "demo")
+        self.assertEqual(len(self.app.test_client().get("/api/results").json), 4)
 
     def test_csv_accepts_bom_and_multiline_and_skips_invalid_row(self):
         contents = '\ufeffid,subject,body\r\n1,Test,"Multiple\r\nlines"\r\n2,Empty,\r\n3,Last,All good\r\n'

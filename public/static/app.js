@@ -120,7 +120,8 @@ function renderResults() {
     const heading = cell(result.subject || result.ticket_id || "Ticket " + result.id);
     const detail = document.createElement("div");
     detail.className = "muted";
-    detail.textContent = [result.subject && result.ticket_id, result.engine === "demo" ? "Offline demo" : "Gemini"].filter(Boolean).join(" · ");
+    const source = { sample: "Sample ticket", demo: "Offline demo" }[result.engine] || "Gemini";
+    detail.textContent = [result.subject && result.ticket_id, source].filter(Boolean).join(" · ");
     heading.append(detail);
     const priority = document.createElement("span");
     priority.className = "chip " + result.priority;

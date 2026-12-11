@@ -14,11 +14,21 @@ from flask import Flask, jsonify, redirect, request, session
 from pydantic import ValidationError
 from werkzeug.exceptions import HTTPException
 
-from triage import EngineError, MAX_BATCH, MAX_CSV_ROWS, ROUTES, Ticket, classify, model_config
+from triage import EngineError, MAX_BATCH, MAX_CSV_ROWS, ROUTES, Ticket, classify, demo_result, model_config
 
 ROOT = Path(__file__).resolve().parent
 app = Flask(__name__, static_folder="public/static", static_url_path="/static")
 CSV_COLUMNS = {"id", "subject", "body"}
+SAMPLE_TICKETS = (
+    Ticket(id="SAMPLE-01", subject="Unrecognized wallet transfer",
+           body="An unauthorized transfer just appeared in my wallet."),
+    Ticket(id="SAMPLE-02", subject="Charged twice",
+           body="I was charged twice for the same subscription and need help today."),
+    Ticket(id="SAMPLE-03", subject="Missing item from delivery",
+           body="My parcel arrived yesterday with one item missing. Could you check the order?"),
+    Ticket(id="SAMPLE-04", subject="Weekend opening hours",
+           body="What are your opening hours on Sundays?"),
+)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS results (
@@ -82,6 +92,7 @@ def create_app(test_config=None, *, application=None):
         DATABASE=os.environ.get("DATABASE_PATH") or str(database_dir / "triage.sqlite3"),
         ACCESS_CODE=access_code,
         REQUIRE_PUBLIC_CODE=hosted,
+        SEED_SAMPLE_TICKETS=True,
     )
     if test_config:
         app.config.update(test_config)
@@ -100,6 +111,16 @@ def create_app(test_config=None, *, application=None):
         if "workspace" not in session:
             session["workspace"] = secrets.token_urlsafe(24)
         return session["workspace"]
+
+    def save_results(db, current_workspace, tickets, results, engine):
+        db.executemany(
+            """INSERT INTO results
+               (workspace, ticket_id, subject, category, priority, sentiment, team, reply, engine)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            [(current_workspace, ticket.id, ticket.subject, result.category, result.priority,
+              result.sentiment, result.team, result.reply, engine)
+             for ticket, result in zip(tickets, results, strict=True)],
+        )
 
     @app.after_request
     def security_headers(response):
@@ -189,25 +210,25 @@ def create_app(test_config=None, *, application=None):
             return jsonify(error=str(error)), error.status
 
         with closing(connect()) as db, db:
-            for ticket, result in zip(tickets, results, strict=True):
-                db.execute(
-                    """INSERT INTO results
-                       (workspace, ticket_id, subject, category, priority, sentiment, team, reply, engine)
-                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                    (current_workspace, ticket.id, ticket.subject, result.category, result.priority,
-                     result.sentiment, result.team, result.reply, engine),
-                )
+            save_results(db, current_workspace, tickets, results, engine)
         return jsonify(saved=len(results)), 201
 
     @app.get("/api/results")
     def results():
-        with closing(connect()) as db:
-            rows = db.execute(
-                """SELECT id, ticket_id, subject, category, priority, sentiment, team, reply,
+        current_workspace = workspace()
+        query = """SELECT id, ticket_id, subject, category, priority, sentiment, team, reply,
                           engine, created_at
-                   FROM results WHERE workspace = ? ORDER BY id DESC""",
-                (workspace(),),
-            ).fetchall()
+                   FROM results WHERE workspace = ? ORDER BY id DESC"""
+        with closing(connect()) as db, db:
+            rows = db.execute(query, (current_workspace,)).fetchall()
+            if not rows and app.config["SEED_SAMPLE_TICKETS"]:
+                # Check again under the write lock so parallel requests do not add duplicates.
+                db.execute("BEGIN IMMEDIATE")
+                rows = db.execute(query, (current_workspace,)).fetchall()
+                if not rows:
+                    drafts = [demo_result(ticket) for ticket in SAMPLE_TICKETS]
+                    save_results(db, current_workspace, SAMPLE_TICKETS, drafts, "sample")
+                    rows = db.execute(query, (current_workspace,)).fetchall()
         return jsonify([dict(row) for row in rows])
 
     return app
