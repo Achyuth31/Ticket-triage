@@ -7,7 +7,6 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Segoe 
 .header-inner { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 750; }
 .brand-mark { display: grid; place-content: center; width: 34px; height: 34px; border-radius: 9px; background: var(--accent); color: white; font-size: 20px; }
-.engine { background: #dfefe9; color: #174b40; border-radius: 999px; padding: 5px 12px; font-size: .78rem; font-weight: 700; }
 .layout { display: grid; gap: 26px; padding-block: 32px 56px; }
 .intro p { margin: 0; color: var(--muted); }
 .intro .eyebrow { color: var(--accent); font-size: .72rem; letter-spacing: .18em; font-weight: 750; }

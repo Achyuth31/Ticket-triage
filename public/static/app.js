@@ -234,7 +234,6 @@ async function init() {
   setBusy(true);
   try {
     config = await api("/api/config");
-    byId("engine").textContent = config.engine === "demo" ? "Offline demo · rules based" : "Gemini · " + config.engine;
     byId("access-wrap").hidden = !config.access_required;
     for (const [filter, choices] of [["category", config.categories], ["team", config.teams]]) {
       const select = byId("filter-" + filter);
@@ -242,7 +241,6 @@ async function init() {
     }
     await refresh();
   } catch (error) {
-    byId("engine").textContent = "Connection unavailable";
     showErrors(["Could not load the workspace. Refresh to retry. " + error.message]);
   } finally {
     setBusy(false);
