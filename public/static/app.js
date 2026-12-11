@@ -19,7 +19,7 @@ function setTheme(dark) {
   themeToggle.textContent = dark ? "Light theme" : "Dark theme";
   themeToggle.setAttribute("aria-pressed", String(dark));
   if (typeof Chart !== "undefined") {
-    Chart.defaults.color = dark ? "#bdd0cb" : "#526665";
+    Chart.defaults.color = dark ? "#d0b9a9" : "#6d5a50";
     if (categoryChart) categoryChart.update();
     if (priorityChart) priorityChart.update();
   }
@@ -92,8 +92,8 @@ function renderCharts() {
   byId("low").textContent = priorityCounts[3];
 
   if (typeof Chart !== "undefined") {
-    categoryChart ||= mountChart(byId("category-chart"), "bar", true, "#398773");
-    priorityChart ||= mountChart(byId("priority-chart"), "bar", false, ["#ae4541", "#d49643", "#398773", "#879c9b"]);
+    categoryChart ||= mountChart(byId("category-chart"), "bar", true, "#b74b2c");
+    priorityChart ||= mountChart(byId("priority-chart"), "bar", false, ["#ae4541", "#d49643", "#b74b2c", "#879c9b"]);
     for (const [chart, labels, values] of [
       [categoryChart, config.categories, categoryCounts],
       [priorityChart, priorities, priorityCounts],
