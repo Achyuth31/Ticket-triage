@@ -13,7 +13,7 @@ Copy-Item .env.example .env
 .\.venv\Scripts\python.exe app.py
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The app starts in an explicitly labeled, rules-based demo mode. Each new browser workspace opens with four labeled synthetic tickets, one per priority. These starter tickets do not call Gemini. Use **Use a sample** for one ticket or **Download sample CSV** for 36 synthetic tickets across industries. Chart.js loads from a pinned CDN URL. The dashboard shows text counts when the CDN is unavailable.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The app starts in an explicitly labeled, rules-based demo mode. Each new browser workspace opens with 16 labeled synthetic tickets covering all four priorities. These starter tickets do not call Gemini. Use **Use a sample** for one ticket or **Download sample CSV** for 36 synthetic tickets across industries. Chart.js loads from a pinned CDN URL. The dashboard shows text counts when the CDN is unavailable.
 
 For live inference, create a key in [Google AI Studio](https://aistudio.google.com/apikey), put it in `GEMINI_API_KEY` inside your local `.env`, and restart the app. The default model is `gemini-3.1-flash-lite`. You can set `GEMINI_MODEL` to another available Gemini model that supports structured output. Never commit the real `.env`.
 

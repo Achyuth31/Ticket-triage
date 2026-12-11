@@ -28,6 +28,18 @@ SAMPLE_TICKETS = (
            body="My parcel arrived yesterday with one item missing. Could you check the order?"),
     Ticket(id="SAMPLE-04", subject="Weekend opening hours",
            body="What are your opening hours on Sundays?"),
+    Ticket(id="SAMPLE-05", subject="Account hacked", body="My account was hacked and a payment was made without my consent."),
+    Ticket(id="SAMPLE-06", subject="Login blocked", body="I am locked out and cannot sign in to see my appointment today."),
+    Ticket(id="SAMPLE-07", subject="Incorrect invoice", body="The billing invoice has the wrong company name. Please correct it."),
+    Ticket(id="SAMPLE-08", subject="App freezes", body="The app freezes when I open the booking page."),
+    Ticket(id="SAMPLE-09", subject="Pricing question", body="What is the price of the monthly service plan?"),
+    Ticket(id="SAMPLE-10", subject="Late delivery", body="I am disappointed that my delivery arrived late and the food was cold."),
+    Ticket(id="SAMPLE-11", subject="Feature suggestion", body="Please consider a feature request to save my preferred settings."),
+    Ticket(id="SAMPLE-12", subject="Excellent service", body="Thank you for your excellent help with my order!"),
+    Ticket(id="SAMPLE-13", subject="Parcel due today", body="My parcel is still with the courier and I need it today."),
+    Ticket(id="SAMPLE-14", subject="Refund request", body="I returned the item last week. Please check my refund."),
+    Ticket(id="SAMPLE-15", subject="Service outage", body="All users are seeing an outage when opening the service."),
+    Ticket(id="SAMPLE-16", subject="Product availability", body="Is this product available in a smaller size?"),
 )
 
 SCHEMA = """
@@ -221,13 +233,15 @@ def create_app(test_config=None, *, application=None):
                    FROM results WHERE workspace = ? ORDER BY id DESC"""
         with closing(connect()) as db, db:
             rows = db.execute(query, (current_workspace,)).fetchall()
-            if not rows and app.config["SEED_SAMPLE_TICKETS"]:
+            if app.config["SEED_SAMPLE_TICKETS"]:
                 # Check again under the write lock so parallel requests do not add duplicates.
                 db.execute("BEGIN IMMEDIATE")
                 rows = db.execute(query, (current_workspace,)).fetchall()
-                if not rows:
-                    drafts = [demo_result(ticket) for ticket in SAMPLE_TICKETS]
-                    save_results(db, current_workspace, SAMPLE_TICKETS, drafts, "sample")
+                existing = {row["ticket_id"] for row in rows if row["engine"] == "sample"}
+                missing = [ticket for ticket in SAMPLE_TICKETS if ticket.id not in existing]
+                if missing:
+                    drafts = [demo_result(ticket) for ticket in missing]
+                    save_results(db, current_workspace, missing, drafts, "sample")
                     rows = db.execute(query, (current_workspace,)).fetchall()
         return jsonify([dict(row) for row in rows])
 
