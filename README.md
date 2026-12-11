@@ -1,5 +1,9 @@
 # Ticket Triage
 
+Demo
+https://ticket-triage-2cnfd50ie-achyuth-31-projects.vercel.app/static/index.html
+
+
 A general-purpose customer support workbench. Paste a ticket or upload a CSV to classify the request, set urgency, route it to a team, and draft a first reply. The queue keeps results in SQLite for the browser’s workspace. Drafts can be edited and copied for agent review.
 
 ## Run locally on Windows
