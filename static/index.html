@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ticket Triage | Support Workbench</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Ticket Triage home"><span class="brand-mark" aria-hidden="true">✦</span> Ticket Triage</a>
+      <span class="engine" id="engine">Connecting…</span>
+    </div>
+  </header>
+  <main class="layout">
+    <header class="intro">
+      <p class="eyebrow">SUPPORT WORKBENCH</p>
+      <h1>Ticket triage</h1>
+      <p>Classify requests, assign priorities, and prepare a first reply.</p>
+    </header>
+    <section class="panel intake" aria-labelledby="intake-heading">
+      <div class="section-heading">
+        <h2 id="intake-heading">Add tickets</h2>
+        <a href="/samples.csv" download>Download sample CSV</a>
+      </div>
+      <div class="access" id="access-wrap" hidden>
+        <label for="access-code">Gemini demo access code</label>
+        <input id="access-code" type="password" autocomplete="off" maxlength="256">
+      </div>
+      <div class="intake-grid">
+        <form id="single-form">
+          <label for="subject">Subject <span class="muted">(optional)</span></label>
+          <input id="subject" maxlength="160" placeholder="e.g. Duplicate card charge">
+          <div class="label-row"><label for="body">Ticket message</label><span id="count" class="muted">0 / 2,000</span></div>
+          <textarea id="body" maxlength="2000" rows="5" required placeholder="Paste the customer’s message here…"></textarea>
+          <div class="actions">
+            <button type="submit" class="primary" data-action> Triage ticket </button>
+            <button id="sample" type="button" class="secondary" data-action>Use a sample</button>
+          </div>
+        </form>
+        <form id="csv-form">
+          <label for="csv-file">Upload a batch</label>
+          <div class="upload">
+            <input id="csv-file" type="file" accept=".csv,text/csv" required>
+            <p>UTF-8 CSV with <code>id</code>, <code>subject</code>, and <code>body</code>. Up to 40 tickets.</p>
+          </div>
+          <button type="submit" class="secondary" data-action> Triage CSV </button>
+        </form>
+      </div>
+      <p class="privacy">Use synthetic tickets in the public demo. Draft replies need agent review.</p>
+      <p id="status" role="status" aria-live="polite" hidden></p>
+      <ul id="errors" class="errors" hidden></ul>
+    </section>
+
+    <section aria-labelledby="overview-heading">
+      <div class="section-heading"><h2 id="overview-heading">Workload overview</h2><span class="muted">This browser’s workspace</span></div>
+      <div class="metrics">
+        <article class="metric"><span>Tickets triaged</span><strong id="total">0</strong></article>
+        <article class="metric"><span>Critical · P1</span><strong id="critical">0</strong></article>
+        <article class="metric"><span>High priority · P2</span><strong id="high">0</strong></article>
+      </div>
+      <div class="chart-grid">
+        <article class="panel chart-panel"><h3>Tickets by category</h3><div class="chart-slot tall"><canvas id="category-chart" aria-label="Tickets by category" role="img"></canvas></div><p class="chart-summary" id="category-summary"></p></article>
+        <article class="panel chart-panel"><h3>Tickets by priority</h3><div class="chart-slot"><canvas id="priority-chart" aria-label="Tickets by priority" role="img"></canvas></div><p class="chart-summary" id="priority-summary"></p></article>
+      </div>
+    </section>
+
+    <section class="panel queue" aria-labelledby="queue-heading">
+      <div class="section-heading"><h2 id="queue-heading">Triaged tickets</h2><span class="muted" id="results-count"></span></div>
+      <div class="filters">
+        <label>Category<select id="filter-category"><option value="">All categories</option></select></label>
+        <label>Priority<select id="filter-priority"><option value="">All priorities</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option></select></label>
+        <label>Team<select id="filter-team"><option value="">All teams</option></select></label>
+      </div>
+      <p id="empty">Triaged tickets will appear here.</p>
+      <div id="table-wrap" class="table-wrap" hidden>
+        <table>
+          <thead><tr><th scope="col">Ticket</th><th scope="col">Category</th><th scope="col">Priority</th><th scope="col">Sentiment</th><th scope="col">Team</th><th scope="col">Reply</th></tr></thead>
+          <tbody id="result-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <dialog id="reply-dialog">
+    <div class="section-heading"><h2>Draft reply</h2><button class="secondary" id="close-dialog" type="button">Close</button></div>
+    <p id="reply-context" class="muted"></p>
+    <label for="draft">Review and edit before copying</label>
+    <textarea id="draft" rows="7"></textarea>
+    <div class="actions"><button id="copy" class="primary" type="button">Copy reply</button><span id="copy-status" role="status"></span></div>
+  </dialog>
+</body>
+</html>
+
