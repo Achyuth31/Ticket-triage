@@ -42,7 +42,7 @@ button[disabled] { cursor: wait; opacity: .6; }
 .privacy { margin: 13px 0 0; }
 #status { margin: 12px 0 0; padding: 8px 11px; border-radius: 7px; background: #e8f3ee; }
 .errors { color: #812b25; margin-bottom: 0; overflow-wrap: anywhere; }
-.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+.metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
 .metric { padding: 12px 17px; display: grid; }
 .metric span { color: var(--muted); font-size: .86rem; }
 .metric strong { font-size: 1.9rem; line-height: 1.25; }
@@ -67,11 +67,14 @@ dialog::backdrop { background: #142a28a8; }
 dialog textarea { margin: 4px 0 9px; }
 :focus-visible { outline: 3px solid #238c79; outline-offset: 2px; }
 @media (max-width: 710px) {
+  .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .intake-grid, .chart-grid { grid-template-columns: 1fr; }
   .intake-grid form + form { border-left: 0; border-top: 1px solid var(--line); padding: 16px 0 0; }
 }
 @media (max-width: 520px) {
   .filters { grid-template-columns: 1fr; }
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metric:first-child { grid-column: 1 / -1; }
   .metric { padding: 9px 10px; }
 }
 

@@ -70,6 +70,8 @@ function renderCharts() {
   byId("total").textContent = results.length;
   byId("critical").textContent = priorityCounts[0];
   byId("high").textContent = priorityCounts[1];
+  byId("normal").textContent = priorityCounts[2];
+  byId("low").textContent = priorityCounts[3];
 
   if (typeof Chart !== "undefined") {
     categoryChart ||= mountChart(byId("category-chart"), "bar", true, "#398773");
