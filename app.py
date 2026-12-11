@@ -5,17 +5,19 @@ import io
 import os
 import secrets
 import sqlite3
+import tempfile
 from contextlib import closing
 from pathlib import Path
 
 from dotenv import load_dotenv
-from flask import Flask, jsonify, request, session
+from flask import Flask, jsonify, redirect, request, session
 from pydantic import ValidationError
 from werkzeug.exceptions import HTTPException
 
 from triage import EngineError, MAX_BATCH, MAX_CSV_ROWS, ROUTES, Ticket, classify, model_config
 
 ROOT = Path(__file__).resolve().parent
+app = Flask(__name__, static_folder="public/static", static_url_path="/static")
 CSV_COLUMNS = {"id", "subject", "body"}
 
 SCHEMA = """
@@ -61,20 +63,25 @@ def read_csv(upload):
     return valid, errors
 
 
-def create_app(test_config=None):
+def create_app(test_config=None, *, application=None):
     load_dotenv(ROOT / ".env")
-    app = Flask(__name__)
+    app = application if application is not None else Flask(
+        __name__, static_folder="public/static", static_url_path="/static"
+    )
     access_code = os.environ.get("TRIAGE_ACCESS_CODE", "").strip()
     on_render = os.environ.get("RENDER", "").lower() == "true"
+    on_vercel = os.environ.get("VERCEL") == "1"
+    hosted = on_render or on_vercel
+    database_dir = Path(tempfile.gettempdir()) / "ticket-triage" if on_vercel else ROOT / "instance"
     app.config.update(
         SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(32),
         SESSION_COOKIE_HTTPONLY=True,
-        SESSION_COOKIE_SECURE=on_render,
+        SESSION_COOKIE_SECURE=hosted,
         SESSION_COOKIE_SAMESITE="Lax",
         MAX_CONTENT_LENGTH=200_000,
-        DATABASE=os.environ.get("DATABASE_PATH") or str(ROOT / "instance" / "triage.sqlite3"),
+        DATABASE=os.environ.get("DATABASE_PATH") or str(database_dir / "triage.sqlite3"),
         ACCESS_CODE=access_code,
-        REQUIRE_PUBLIC_CODE=on_render,
+        REQUIRE_PUBLIC_CODE=hosted,
     )
     if test_config:
         app.config.update(test_config)
@@ -119,6 +126,8 @@ def create_app(test_config=None):
     @app.get("/")
     def index():
         workspace()
+        if on_vercel:
+            return redirect("/static/index.html")
         return app.send_static_file("index.html")
 
     @app.get("/health")
@@ -127,6 +136,8 @@ def create_app(test_config=None):
 
     @app.get("/samples.csv")
     def samples():
+        if on_vercel:
+            return redirect("/static/samples.csv")
         return app.send_static_file("samples.csv")
 
     @app.get("/api/config")
@@ -202,6 +213,8 @@ def create_app(test_config=None):
     return app
 
 
+create_app(application=app)
+
 if __name__ == "__main__":
-    create_app().run(port=8000)
+    app.run(port=8000)
 

@@ -37,6 +37,12 @@ For live inference, create a key in [Google AI Studio](https://aistudio.google.c
 
 A Render free instance uses a temporary filesystem. The SQLite file can reset on sleep, restart, or redeploy. Reload the sample CSV to repopulate the demo. A local install keeps its database between restarts. Set a stable local `SECRET_KEY` to keep the browser’s existing workspace cookie usable across restarts. See [Render’s free hosting limits](https://render.com/docs/free).
 
+## Deploy on Vercel
+
+Import the GitHub repository into Vercel and use its Flask preset. Keep automatic system environment variables enabled so the runtime sets `VERCEL=1`. Use the repository root and default build settings. In Project Settings → Environment Variables, set a stable `SECRET_KEY`. For live Gemini add `GEMINI_API_KEY` and `TRIAGE_ACCESS_CODE` as server-side variables, then deploy the latest commit.
+
+Vercel serves the page and its assets from `public/static`. The Flask function handles API requests and uses temporary SQLite storage. Ticket history and chart counts can reset across instances, cold starts, or redeploys. Use a fresh browser tab and sample data for a short demo. For persistent history on Vercel, use a database outside the function.
+
 ## Workflow and engineering choices
 
 ```mermaid
@@ -86,7 +92,7 @@ The included offline baseline scored 55% category, 60% priority, 95% sentiment, 
 
 - Start with a duplicate charge. Trace the message from the input through `app.py`, the prompt, and Pydantic validation in `triage.py`. Point out the category-to-team constraint.
 - Upload the sample CSV and filter to P1 or P2. Open a reply, edit it, and copy it. The workflow stops at an agent-reviewed draft.
-- Show `.env.example`, `.gitignore`, and `render.yaml`. Requests use a server-only key, and public Gemini use on Render requires the access code. The browser renders text through safe DOM APIs, and SQLite writes use bound values. The database stores result fields, subjects, and ticket IDs, while the raw body goes to the configured inference engine.
+- Show `.env.example`, `.gitignore`, and `render.yaml`. Requests use a server-only key, and public Gemini use on Render or Vercel requires the access code. The browser renders text through safe DOM APIs, and SQLite writes use bound values. The database stores result fields, subjects, and ticket IDs, while the raw body goes to the configured inference engine.
 - Use synthetic data in the public demo. A signed browser workspace cookie isolates demo data. A production rollout would need authenticated users, authorization, retention controls, and persistent hosting.
 - Open the evaluation report, explain one real miss, and describe a prompt or labeling change you would test on fresh cases.
 
