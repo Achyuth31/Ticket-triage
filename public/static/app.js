@@ -13,6 +13,24 @@ let categoryChart;
 let priorityChart;
 let busy = false;
 
+const themeToggle = byId("theme-toggle");
+function setTheme(dark) {
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  themeToggle.textContent = dark ? "Light theme" : "Dark theme";
+  themeToggle.setAttribute("aria-pressed", String(dark));
+  if (typeof Chart !== "undefined") {
+    Chart.defaults.color = dark ? "#bdd0cb" : "#526665";
+    if (categoryChart) categoryChart.update();
+    if (priorityChart) priorityChart.update();
+  }
+}
+try { setTheme(localStorage.getItem("triage-theme") === "dark"); } catch { setTheme(false); }
+themeToggle.addEventListener("click", () => {
+  const dark = document.documentElement.dataset.theme !== "dark";
+  setTheme(dark);
+  try { localStorage.setItem("triage-theme", dark ? "dark" : "light"); } catch {}
+});
+
 async function api(url, options) {
   const response = await fetch(url, options);
   const data = await response.json();

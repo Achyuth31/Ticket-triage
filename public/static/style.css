@@ -77,3 +77,20 @@ dialog textarea { margin: 4px 0 9px; }
   .metric { padding: 9px 10px; }
 }
 
+
+/* Theme and subtle visual polish */
+:root { --field: #fff; --soft: #f4f8f6; --shadow: 0 8px 26px rgba(30, 74, 62, .06); }
+:root[data-theme="dark"] { color-scheme: dark; --ink: #e7f2ef; --muted: #b4c9c3; --surface: #172b29; --bg: #0d1c1b; --line: #38524b; --accent: #54bd9e; --accent-dark: #a1e2cd; --field: #112320; --soft: #203a35; --shadow: 0 8px 26px rgba(0, 0, 0, .18); }
+body { background-image: radial-gradient(ellipse at top right, rgba(60, 155, 126, .12), transparent 42%); }
+.panel, .metric { box-shadow: var(--shadow); }
+.metric { border-top: 3px solid var(--accent); }
+.brand-mark { background: linear-gradient(145deg, #13765f, #52b89a); box-shadow: 0 4px 12px rgba(19, 118, 95, .24); }
+input:not([type=file]), select, textarea { background: var(--field); color: var(--ink); border-color: var(--line); }
+.upload, th { background: var(--soft); }
+.secondary { background: var(--surface); color: var(--accent-dark); border-color: var(--line); }
+.secondary:hover:not([disabled]) { background: var(--soft); }
+:root[data-theme="dark"] .primary { color: #09231d; }
+:root[data-theme="dark"] .primary:hover:not([disabled]) { background: #8edac1; }
+:root[data-theme="dark"] #status { background: var(--soft); color: var(--ink); }
+:root[data-theme="dark"] .errors { color: #ffaca6; }
+.theme-toggle { white-space: nowrap; }
